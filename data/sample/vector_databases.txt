@@ -1,0 +1,129 @@
+Vector Databases: A Technical Overview
+=======================================
+
+What is a Vector Database?
+---------------------------
+A vector database is a specialised data store designed to efficiently store,
+index, and query high-dimensional vectors (embeddings). Unlike traditional
+relational databases that store scalar values and support exact SQL queries,
+vector databases support approximate nearest-neighbour (ANN) search — finding
+the vectors closest to a given query vector in embedding space.
+
+Vector databases are the core infrastructure component of modern semantic
+search, recommendation systems, and Retrieval Augmented Generation (RAG)
+pipelines.
+
+
+How Embeddings Work
+--------------------
+An embedding is a dense numerical representation of data (text, images,
+audio) in a continuous vector space. Semantically similar items are mapped
+to nearby points in this space. For example, the sentences "How do I train a
+model?" and "What are the steps to build a machine learning model?" would have
+high cosine similarity in the embedding space of a well-trained model, even
+though they share few exact words.
+
+Embeddings are produced by neural network encoder models. For text, popular
+choices include:
+  - sentence-transformers/all-MiniLM-L6-v2 (384 dimensions, fast)
+  - sentence-transformers/all-mpnet-base-v2 (768 dimensions, higher quality)
+  - OpenAI text-embedding-3-small (1536 dimensions, API-based)
+
+
+Similarity Metrics
+-------------------
+The most common similarity metrics used in vector search are:
+
+1. Cosine Similarity
+   Measures the cosine of the angle between two vectors.
+   Range: [-1, 1]. Value of 1 = identical direction.
+   Formula: cos(θ) = (A · B) / (||A|| × ||B||)
+   Best when: vectors are L2-normalised (then cosine = dot product).
+
+2. Euclidean Distance (L2)
+   Measures the straight-line distance between two points.
+   Range: [0, ∞). Lower = more similar.
+   Best when: absolute magnitude matters.
+
+3. Dot Product (Inner Product)
+   Equivalent to cosine similarity when vectors are normalised.
+   Faster to compute than cosine for normalised vectors.
+
+
+FAISS
+------
+FAISS (Facebook AI Similarity Search) is an open-source library developed
+by Meta AI Research for efficient similarity search and clustering of dense
+vectors. It is optimised for CPU and GPU hardware and supports both exact
+search and approximate search.
+
+Key FAISS index types:
+  - IndexFlatL2: Exact L2 search. No compression, highest accuracy, O(n) query time.
+  - IndexFlatIP: Exact inner-product search (cosine if normalised). Same complexity.
+  - IndexIVFFlat: Inverted file index. Clusters vectors into Voronoi cells, then searches
+    only the nearest cells. Much faster for large datasets (millions of vectors).
+  - IndexHNSWFlat: Hierarchical Navigable Small World graph. Sub-linear query time,
+    excellent recall. Best choice for most production use cases.
+  - IndexPQ: Product quantisation. Compresses vectors to reduce memory at the cost
+    of some accuracy.
+
+FAISS does not natively store metadata (text, file names, etc.), so a sidecar
+storage mechanism (e.g. a Python dictionary or SQLite) is typically used
+alongside the index.
+
+
+ChromaDB
+---------
+ChromaDB is an open-source AI-native vector database that handles both
+embeddings and metadata natively. It uses an HNSW index internally and
+supports filtering by metadata fields.
+
+Key features:
+  - Persistent storage via SQLite + Parquet files
+  - Native metadata filtering (e.g. filter by document source or date)
+  - Python-first API with both in-memory and persistent modes
+  - No separate sidecar storage needed
+
+ChromaDB is an excellent choice for development and moderate-scale production
+use (up to tens of millions of vectors).
+
+
+Weaviate
+---------
+Weaviate is a cloud-native vector database designed for large-scale
+deployments. It supports hybrid search (combining vector and keyword BM25
+search), multi-tenancy, and GraphQL/REST APIs. Weaviate can run self-hosted
+or as a managed cloud service.
+
+
+Choosing a Vector Database
+----------------------------
+For RAG system portfolio projects:
+  - FAISS: Best for simplicity, no dependencies, runs entirely in-process.
+  - ChromaDB: Best for development and portability, handles metadata natively.
+  - Weaviate/Pinecone/Qdrant: Best for production at scale with managed infrastructure.
+
+
+ANN Algorithms
+---------------
+Approximate Nearest Neighbour (ANN) algorithms trade a small amount of
+recall for dramatically faster query times on large datasets:
+
+  - HNSW (Hierarchical Navigable Small World): Graph-based. O(log n) query.
+    State-of-the-art recall/speed tradeoff. Used by FAISS, ChromaDB, Qdrant.
+  - IVF (Inverted File Index): Cluster-based. Configurable nprobe parameter
+    controls recall vs speed. Used by FAISS.
+  - LSH (Locality Sensitive Hashing): Hash-based. Simple but lower recall
+    than HNSW for same speed. Mostly superseded.
+
+
+Performance Benchmarks
+-----------------------
+On a 1M-vector dataset with 768-dimensional embeddings on a modern CPU:
+
+  Exact search (IndexFlatIP):  ~500ms per query
+  IVF100 (nprobe=10):          ~5ms per query,  ~95% recall
+  HNSW (efSearch=64):          ~2ms per query,  ~98% recall
+
+Memory usage for 1M × 768-dim float32 vectors: ~3 GB uncompressed.
+With PQ compression (8-bit): ~200 MB — 15× reduction.

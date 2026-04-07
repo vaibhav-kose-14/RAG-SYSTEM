@@ -1,0 +1,37 @@
+﻿# Python virtual environment
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Environment variables — NEVER commit this
+.env
+
+# FAISS index and large processed data
+data/processed/
+data/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Logs
+*.log
+logs/
+
+# Jupyter
+.ipynb_checkpoints/

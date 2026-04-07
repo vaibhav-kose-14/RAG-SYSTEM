@@ -1,0 +1,40 @@
+# ── Core API framework ─────────────────────────────────────────────────────
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+gunicorn==22.0.0
+python-multipart==0.0.9        # Required for FastAPI file uploads
+pydantic==2.8.2
+pydantic-settings==2.4.0
+
+# ── Embeddings ─────────────────────────────────────────────────────────────
+sentence-transformers==3.0.1
+torch==2.4.0                   # CPU build — replace with torch+cu118 for GPU
+transformers==4.44.2
+numpy==1.26.4
+
+# ── Vector stores ──────────────────────────────────────────────────────────
+faiss-cpu==1.8.0               # Switch to faiss-gpu for GPU support
+
+
+# ── Document loaders ───────────────────────────────────────────────────────
+pymupdf==1.24.9                # PDF loading (fitz)
+python-docx==1.1.2             # DOCX loading
+beautifulsoup4==4.12.3         # HTML loading
+lxml==5.3.0                    # Fast HTML parser backend for BS4
+
+# ── LLM providers ─────────────────────────────────────────────────────────
+openai==1.44.0
+requests==2.32.3               # Ollama HTTP calls
+
+# ── Frontend ───────────────────────────────────────────────────────────────
+streamlit==1.38.0
+
+# ── Testing ────────────────────────────────────────────────────────────────
+pytest==8.3.2
+pytest-asyncio==0.23.8
+httpx==0.27.2                  # Async test client for FastAPI
+pytest-cov==5.0.0
+
+# ── Dev/linting (optional, exclude from Docker prod image) ─────────────────
+# ruff==0.6.4
+# mypy==1.11.2
